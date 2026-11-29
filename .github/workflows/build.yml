@@ -4,7 +4,7 @@ on:
     inputs:
       commit:
         type: string
-        default: 2528aff26208257fdbf980666a4f0e66d47563ce
+        default: 6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987
 permissions:
   contents: write
   pull-requests: read
