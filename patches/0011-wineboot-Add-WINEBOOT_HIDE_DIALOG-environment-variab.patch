@@ -1,7 +1,7 @@
-From 5afc925c01ac616b77ae489b2b51235026628e65 Mon Sep 17 00:00:00 2001
+From b717fad783d3ae77d20dcb3096d1f1f118ed7da6 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 15:38:27 +0200
-Subject: [PATCH 14/17] wineboot: Add WINEBOOT_HIDE_DIALOG environment variable
+Subject: [PATCH 11/14] wineboot: Add WINEBOOT_HIDE_DIALOG environment variable
 
 Required for hiding Wine's boot dialog during Vinegar's preparation
 process. As of 2026-11-11, this is worked around by killing the Wine
@@ -13,10 +13,10 @@ Source: https://gitlab.winehq.org/wine/wine/-/merge_requests/10154
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/programs/wineboot/wineboot.c b/programs/wineboot/wineboot.c
-index bf87e52..064b6e3 100644
+index e94afd7..7273832 100644
 --- a/programs/wineboot/wineboot.c
 +++ b/programs/wineboot/wineboot.c
-@@ -1549,7 +1549,9 @@ static HWND show_wait_window(void)
+@@ -1571,7 +1571,9 @@ static HWND show_wait_window(void)
  {
      HWND hwnd = CreateDialogParamW( GetModuleHandleW(0), MAKEINTRESOURCEW(IDD_WAITDLG), 0,
                                      wait_dlgproc, (LPARAM)prettyprint_configdir() );

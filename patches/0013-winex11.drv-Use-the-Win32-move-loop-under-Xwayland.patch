@@ -1,7 +1,7 @@
-From c091d1058c186fa7808ef884ea09b548538487b6 Mon Sep 17 00:00:00 2001
-From: sewn <sewn@disroot.org>
-Date: Tue, 10 Nov 2026 23:59:48 +0300
-Subject: [PATCH 16/17] winex11.drv: Use the Win32 move loop under Xwayland.
+From 059c27c0dc6e65024c735173de5d150edccab10f Mon Sep 17 00:00:00 2001
+From: effects3d <effects3dee@gmail.com>
+Date: Sun, 29 Nov 2026 13:47:29 +0100
+Subject: [PATCH 13/14] winex11.drv: Use the Win32 move loop under Xwayland.
 
 Xwayland doesn't receive pointer input while the compositor moves a
 window, so the cursor position and mouse messages aren't updated during
@@ -17,10 +17,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 6 insertions(+)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index eb54763..7f6bf0f 100644
+index 33d172f..a235728 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
-@@ -3623,6 +3623,7 @@ LRESULT X11DRV_SysCommand( HWND hwnd, WPARAM wparam, LPARAM lparam, const POINT
+@@ -3655,6 +3655,7 @@ LRESULT X11DRV_SysCommand( HWND hwnd, WPARAM wparam, LPARAM lparam, const POINT
      switch (wparam & 0xfff0)
      {
      case SC_MOVE:
@@ -29,7 +29,7 @@ index eb54763..7f6bf0f 100644
          else dir = _NET_WM_MOVERESIZE_MOVE;
          break;
 diff --git a/dlls/winex11.drv/x11drv.h b/dlls/winex11.drv/x11drv.h
-index 2b7e919..d40aedb 100644
+index 4c5528a..aea4036 100644
 --- a/dlls/winex11.drv/x11drv.h
 +++ b/dlls/winex11.drv/x11drv.h
 @@ -487,6 +487,7 @@ extern BOOL use_primary_selection;
@@ -41,18 +41,18 @@ index 2b7e919..d40aedb 100644
  extern BOOL managed_mode;
  extern BOOL private_color_map;
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index 5c0d2f7..b7dcd83 100644
+index 3ed1f2b..778be92 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
-@@ -69,6 +69,7 @@ BOOL usexvidmode = TRUE;
+@@ -68,6 +68,7 @@ Window root_window;
+ BOOL usexvidmode = TRUE;
  BOOL usexrandr = TRUE;
  BOOL usexcomposite = TRUE;
- BOOL use_egl = TRUE;
 +BOOL xwayland = FALSE;
  BOOL use_xfixes = FALSE;
  BOOL use_take_focus = TRUE;
  BOOL use_primary_selection = FALSE;
-@@ -689,6 +690,7 @@ static void init_visuals( Display *display, int screen )
+@@ -685,6 +686,7 @@ static void init_visuals( Display *display, int screen )
  NTSTATUS __wine_unix_lib_init(void)
  {
      Display *display;
@@ -60,7 +60,7 @@ index 5c0d2f7..b7dcd83 100644
      void *libx11 = dlopen( SONAME_LIBX11, RTLD_NOW|RTLD_GLOBAL );
  
      if (!libx11)
-@@ -729,6 +731,8 @@ NTSTATUS __wine_unix_lib_init(void)
+@@ -725,6 +727,8 @@ NTSTATUS __wine_unix_lib_init(void)
                     DisplayHeight( display, default_visual.screen ));
      X11DRV_Settings_Init();
  

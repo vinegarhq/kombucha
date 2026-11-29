@@ -1,7 +1,7 @@
-From 300bd8cfea808dd4953378f7c6a38d7bba47920b Mon Sep 17 00:00:00 2001
+From fa52039a47097029a426bc716c559cd6b7203763 Mon Sep 17 00:00:00 2001
 From: sewn <sewn@disroot.org>
 Date: Wed, 11 Nov 2026 16:40:36 +0300
-Subject: [PATCH 17/17] winex11.drv: Don't let the WM override a withdrawn
+Subject: [PATCH 14/14] winex11.drv: Don't let the WM override a withdrawn
  desired state.
 
 Window managers never map a window on their own, but a late WM_STATE
@@ -15,10 +15,10 @@ Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
  1 file changed, 4 insertions(+)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index 7f6bf0f..21c2b04 100644
+index a235728..4281514 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
-@@ -1875,6 +1875,7 @@ void window_wm_state_notify( struct x11drv_win_data *data, unsigned long serial,
+@@ -1899,6 +1899,7 @@ void window_wm_state_notify( struct x11drv_win_data *data, unsigned long serial,
      UINT *desired = &data->desired_state.wm_state, *pending = &data->pending_state.wm_state, *current = &data->current_state.wm_state;
      unsigned long *expect_serial = &data->wm_state_serial;
      const char *reason = NULL, *expected, *received, *prefix;
@@ -26,7 +26,7 @@ index 7f6bf0f..21c2b04 100644
  
      prefix = wine_dbg_sprintf( "window %p/%lx ", data->hwnd, data->whole_window );
      received = wine_dbg_sprintf( "WM_STATE %#x/%lu", value, serial );
-@@ -1882,6 +1883,9 @@ void window_wm_state_notify( struct x11drv_win_data *data, unsigned long serial,
+@@ -1906,6 +1907,9 @@ void window_wm_state_notify( struct x11drv_win_data *data, unsigned long serial,
      /* ignore Metacity/Mutter transient NormalState during WithdrawnState <-> IconicState transitions */
      if (value == NormalState && *current + *pending == IconicState) reason = "transient ";
  

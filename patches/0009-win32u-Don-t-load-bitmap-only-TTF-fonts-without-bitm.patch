@@ -1,7 +1,7 @@
-From 6ee264ba3543089322567afe59d90fb0f4983d56 Mon Sep 17 00:00:00 2001
+From 149718036c721a6e5c452ddd10ba58249233b5e4 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 21:57:53 +0200
-Subject: [PATCH 12/17] =?UTF-8?q?win32u:=20Don=E2=80=99t=20load=20bitmap?=
+Subject: [PATCH 09/14] =?UTF-8?q?win32u:=20Don=E2=80=99t=20load=20bitmap?=
  =?UTF-8?q?=20only=20TTF=20fonts=20without=20bitmap=20table.?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

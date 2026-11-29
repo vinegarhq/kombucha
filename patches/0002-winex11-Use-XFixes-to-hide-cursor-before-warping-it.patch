@@ -1,7 +1,7 @@
-From 7f7aeb5d62c0280f58cc766b06b0303a53f49660 Mon Sep 17 00:00:00 2001
+From df7367fe3d38881094a52b73bfc5a79ad786ec3c Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 21:53:21 +0200
-Subject: [PATCH 05/17] winex11: Use XFixes to hide cursor before warping it.
+Subject: [PATCH 02/14] winex11: Use XFixes to hide cursor before warping it.
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -40,10 +40,10 @@ index cb79ed5..c51ea15 100644
      if (!clipping_cursor)
          XUngrabPointer( data->display, CurrentTime );
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index c13b977..5c0d2f7 100644
+index 3b436fb..3ed1f2b 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
-@@ -572,11 +572,13 @@ sym_not_found:
+@@ -568,11 +568,13 @@ sym_not_found:
  #ifdef SONAME_LIBXFIXES
  
  #define MAKE_FUNCPTR(f) typeof(f) * p##f;
@@ -57,7 +57,7 @@ index c13b977..5c0d2f7 100644
  #undef MAKE_FUNCPTR
  
  static void x11drv_load_xfixes(void)
-@@ -597,11 +599,13 @@ static void x11drv_load_xfixes(void)
+@@ -593,11 +595,13 @@ static void x11drv_load_xfixes(void)
          dlclose(xfixes);                                      \
          return;                                               \
      }

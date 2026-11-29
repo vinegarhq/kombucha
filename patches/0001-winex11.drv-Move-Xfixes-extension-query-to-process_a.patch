@@ -1,7 +1,7 @@
-From e780fc773d48fb6489ffca03eb2014a024a1927a Mon Sep 17 00:00:00 2001
+From 15dea3ee74d79c38be05b1a7106ad7309d4ce7e3 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Sun, 30 Aug 2026 21:47:42 +0200
-Subject: [PATCH 04/17] winex11.drv: Move Xfixes extension query to
+Date: Sun, 29 Nov 2026 13:41:50 +0100
+Subject: [PATCH 01/14] winex11.drv: Move Xfixes extension query to
  process_attach.
 
 Required by "winex11: Use XFixes to hide cursor before warping it."
@@ -75,7 +75,7 @@ index e2e07a6..0bdc8bc 100644
      TRACE("xfixes succesully initialized\n");
  #else
 diff --git a/dlls/winex11.drv/x11drv.h b/dlls/winex11.drv/x11drv.h
-index 22462df..2b7e919 100644
+index b1d058f..4c5528a 100644
 --- a/dlls/winex11.drv/x11drv.h
 +++ b/dlls/winex11.drv/x11drv.h
 @@ -487,12 +487,14 @@ extern BOOL use_primary_selection;
@@ -94,7 +94,7 @@ index 22462df..2b7e919 100644
  extern Display *clipboard_display;
  
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index b14d4d1..c13b977 100644
+index 7c6f50c..3b436fb 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
 @@ -46,6 +46,7 @@
@@ -105,15 +105,15 @@ index b14d4d1..c13b977 100644
  #include "wine/server.h"
  #include "wine/debug.h"
  #include "wine/list.h"
-@@ -68,6 +69,7 @@ BOOL usexvidmode = TRUE;
+@@ -67,6 +68,7 @@ Window root_window;
+ BOOL usexvidmode = TRUE;
  BOOL usexrandr = TRUE;
  BOOL usexcomposite = TRUE;
- BOOL use_egl = TRUE;
 +BOOL use_xfixes = FALSE;
  BOOL use_take_focus = TRUE;
  BOOL use_primary_selection = FALSE;
  BOOL use_system_cursors = TRUE;
-@@ -81,6 +83,7 @@ BOOL shape_layered_windows = TRUE;
+@@ -80,6 +82,7 @@ BOOL shape_layered_windows = TRUE;
  int copy_default_colors = 128;
  int alloc_system_colors = 256;
  int xrender_error_base = 0;
@@ -121,7 +121,7 @@ index b14d4d1..c13b977 100644
  char *process_name = NULL;
  pthread_key_t x11drv_thread_data_key = 0;
  
-@@ -566,6 +569,63 @@ sym_not_found:
+@@ -562,6 +565,63 @@ sym_not_found:
  }
  #endif /* defined(SONAME_LIBXCOMPOSITE) */
  
@@ -176,7 +176,7 @@ index b14d4d1..c13b977 100644
 +    }
 +
 +    TRACE("Xfixes, error %d, event %d, version %d.%d found\n",
-+          error, event, major, minor);
++        error, event, major, minor);
 +    use_xfixes = TRUE;
 +    xfixes_event_base = event;
 +}
@@ -185,7 +185,7 @@ index b14d4d1..c13b977 100644
  static void init_visuals( Display *display, int screen )
  {
      int count;
-@@ -669,6 +729,9 @@ NTSTATUS __wine_unix_lib_init(void)
+@@ -665,6 +725,9 @@ NTSTATUS __wine_unix_lib_init(void)
      X11DRV_XF86VM_Init();
      /* initialize XRandR */
      X11DRV_XRandR_Init();

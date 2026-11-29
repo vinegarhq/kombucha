@@ -1,7 +1,7 @@
-From 81a3a58b67547a364000f767594f6b06f366a483 Mon Sep 17 00:00:00 2001
+From 843306480b44019b8db48e3c9a32adaafce16e82 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 27 Sep 2026 16:21:34 +0200
-Subject: [PATCH 15/17] winex11: Raise hidden windows above siblings in virtual
+Subject: [PATCH 12/14] winex11: Raise hidden windows above siblings in virtual
  desktop
 
 Fixes https://bugs.winehq.org/show_bug.cgi?id=60259.
@@ -10,10 +10,10 @@ Fixes https://bugs.winehq.org/show_bug.cgi?id=60259.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index d7df0a8..eb54763 100644
+index 1411401..33d172f 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
-@@ -1420,7 +1420,7 @@ static void window_set_config( struct x11drv_win_data *data, RECT rect, BOOL abo
+@@ -1442,7 +1442,7 @@ static void window_set_config( struct x11drv_win_data *data, RECT rect, BOOL abo
      data->desired_state.above = above;
      if (data->state_locks) return; /* win32 state is being updated, delay the change */
      if (!data->whole_window) return; /* no window, nothing to update */

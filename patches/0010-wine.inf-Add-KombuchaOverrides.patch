@@ -1,14 +1,14 @@
-From c37573ecc601071d1ce77827582eae8e09c38e12 Mon Sep 17 00:00:00 2001
+From a4e3b10a48a699b5eb049731dff52f5c8f83071c Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 27 Sep 2026 14:41:16 +0200
-Subject: [PATCH 13/17] wine.inf: Add KombuchaOverrides
+Subject: [PATCH 10/14] wine.inf: Add KombuchaOverrides
 
 ---
  loader/wine.inf.in | 20 ++++++++++++++++++++
  1 file changed, 20 insertions(+)
 
 diff --git a/loader/wine.inf.in b/loader/wine.inf.in
-index 73d2cf4..b2e99f8 100644
+index d084fa5..d19a0d8 100644
 --- a/loader/wine.inf.in
 +++ b/loader/wine.inf.in
 @@ -63,6 +63,7 @@ AddReg=\
@@ -19,7 +19,7 @@ index 73d2cf4..b2e99f8 100644
      LicenseInformation,\
      MCI,\
      Misc,\
-@@ -1355,3 +1356,22 @@ InfFiles  = 17
+@@ -1357,3 +1358,22 @@ InfFiles  = 17
  NlsFiles  = 11
  SortFiles = 10,globalization\sorting
  WinmdFiles = 11,winmetadata
