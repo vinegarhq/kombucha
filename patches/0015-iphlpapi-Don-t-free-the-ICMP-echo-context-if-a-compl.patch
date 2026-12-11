@@ -1,0 +1,48 @@
+From f401a160e5748bf08f6a35ac69e72fc9957f31f1 Mon Sep 17 00:00:00 2001
+From: CEOofKohler <111597664+CEOofKohler@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 17:39:21 -0330
+Subject: [PATCH 15/15] iphlpapi: Don't free the ICMP echo context if a
+ completion is queued.
+
+IcmpSendEcho2Ex() and Icmp6SendEcho2() called with an event or an APC
+routine allocate a context that icmp_iocp_callback() frees once the
+request completes. icmp_send_echo() also freed it whenever the ioctl
+did not return STATUS_PENDING.
+
+nsiproxy completes the request immediately with STATUS_SUCCESS when
+sendto() fails, for example with ENETUNREACH, and reports the failure
+in the reply. The server still queues a completion for a request that
+completes synchronously without an error, so the callback ran on a
+context that had already been freed and freed it a second time.
+
+Only free the context when the ioctl fails, which is the one case where
+no completion is queued.
+
+Roblox Studio pings from its network thread and redirects the CRT heap
+to mimalloc. When the machine wakes from suspend the network is down
+for a moment, every ping takes this path, and the double frees leave a
+cycle in a mimalloc free list. Studio then drops its connection and the
+network thread exits, mimalloc walks that list forever from
+DLL_THREAD_DETACH with the loader lock held, and the whole process
+hangs within a minute of the wake.
+---
+ dlls/iphlpapi/iphlpapi_main.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/dlls/iphlpapi/iphlpapi_main.c b/dlls/iphlpapi/iphlpapi_main.c
+index b315490..f6087cb 100644
+--- a/dlls/iphlpapi/iphlpapi_main.c
++++ b/dlls/iphlpapi/iphlpapi_main.c
+@@ -5289,7 +5289,8 @@ static NTSTATUS icmp_send_echo( HANDLE handle, HANDLE event, PIO_APC_ROUTINE apc
+         status = iosb->Status;
+ 
+     if (request_event) CloseHandle( request_event );
+-    if (ctxt && status != STATUS_PENDING)
++    /* Unless the request failed, a completion is queued and icmp_iocp_callback() frees ctxt. */
++    if (ctxt && NT_ERROR( status ))
+     {
+         if (ctxt->thread) CloseHandle( ctxt->thread );
+         free( ctxt );
+-- 
+2.47.3
+
