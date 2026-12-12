@@ -1,7 +1,7 @@
-From 2aec716c61317adc655d51203d02ee4d537fa995 Mon Sep 17 00:00:00 2001
+From 44cbf430a05f4fc1cf7bf54061adba50cae36e17 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Tue, 29 Sep 2026 16:46:25 +0200
-Subject: [PATCH 07/14] ntdll: Use default loadorder for DXVK DLLs
+Subject: [PATCH 07/16] ntdll: Use default loadorder for DXVK DLLs
 
 Fixes https://github.com/vinegarhq/vinegar/issues/871.
 ---
@@ -9,7 +9,7 @@ Fixes https://github.com/vinegarhq/vinegar/issues/871.
  1 file changed, 1 insertion(+)
 
 diff --git a/dlls/ntdll/unix/loadorder.c b/dlls/ntdll/unix/loadorder.c
-index 54d485a..c3a4d52 100644
+index 54d485a5b58..c3a4d52b3b2 100644
 --- a/dlls/ntdll/unix/loadorder.c
 +++ b/dlls/ntdll/unix/loadorder.c
 @@ -429,6 +429,7 @@ static enum loadorder version_heuristics( const UNICODE_STRING *nt_name,

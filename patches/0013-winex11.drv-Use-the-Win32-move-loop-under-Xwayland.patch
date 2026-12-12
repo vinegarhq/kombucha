@@ -1,7 +1,7 @@
-From 059c27c0dc6e65024c735173de5d150edccab10f Mon Sep 17 00:00:00 2001
+From 6b60c2ba30e7f55d280e8e6787963464a0f2191c Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 29 Nov 2026 13:47:29 +0100
-Subject: [PATCH 13/14] winex11.drv: Use the Win32 move loop under Xwayland.
+Subject: [PATCH 13/16] winex11.drv: Use the Win32 move loop under Xwayland.
 
 Xwayland doesn't receive pointer input while the compositor moves a
 window, so the cursor position and mouse messages aren't updated during
@@ -17,10 +17,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 6 insertions(+)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index 33d172f..a235728 100644
+index eb5476387f3..7f6bf0ffd1f 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
-@@ -3655,6 +3655,7 @@ LRESULT X11DRV_SysCommand( HWND hwnd, WPARAM wparam, LPARAM lparam, const POINT
+@@ -3623,6 +3623,7 @@ LRESULT X11DRV_SysCommand( HWND hwnd, WPARAM wparam, LPARAM lparam, const POINT
      switch (wparam & 0xfff0)
      {
      case SC_MOVE:
@@ -29,7 +29,7 @@ index 33d172f..a235728 100644
          else dir = _NET_WM_MOVERESIZE_MOVE;
          break;
 diff --git a/dlls/winex11.drv/x11drv.h b/dlls/winex11.drv/x11drv.h
-index 4c5528a..aea4036 100644
+index 2111619f501..3daa03a0437 100644
 --- a/dlls/winex11.drv/x11drv.h
 +++ b/dlls/winex11.drv/x11drv.h
 @@ -487,6 +487,7 @@ extern BOOL use_primary_selection;
@@ -41,7 +41,7 @@ index 4c5528a..aea4036 100644
  extern BOOL managed_mode;
  extern BOOL private_color_map;
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index 3ed1f2b..778be92 100644
+index 3ed1f2bac86..778be927e3f 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
 @@ -68,6 +68,7 @@ Window root_window;

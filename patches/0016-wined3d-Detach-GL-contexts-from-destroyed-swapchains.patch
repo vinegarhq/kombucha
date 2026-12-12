@@ -1,0 +1,70 @@
+From 3ae52581bce888930a2b27a3bee2750b4d0caaa2 Mon Sep 17 00:00:00 2001
+From: sewn <sewn@disroot.org>
+Date: Sat, 12 Dec 2026 23:18:32 +0300
+Subject: [PATCH 16/16] wined3d: Detach GL contexts from destroyed swapchains.
+
+GL contexts are shared between swapchains and keep a pointer to the last
+swapchain they were used with, which isn't cleared when that swapchain is
+destroyed. Activating such a context later reads the freed swapchain in
+wined3d_context_gl_update_window(), which crashes Roblox Studio when its
+window is closed.
+
+Clear the pointer, and the swapchain window and DC, from the contexts on
+the CS thread when destroying a GL swapchain, so that they fall back to
+the backup DC.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ dlls/wined3d/swapchain.c | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/dlls/wined3d/swapchain.c b/dlls/wined3d/swapchain.c
+index ce2aefcd660..40d3247da78 100644
+--- a/dlls/wined3d/swapchain.c
++++ b/dlls/wined3d/swapchain.c
+@@ -101,8 +101,42 @@ void wined3d_swapchain_cleanup(struct wined3d_swapchain *swapchain)
+     }
+ }
+ 
++static void wined3d_swapchain_gl_destroy_object(void *object)
++{
++    struct wined3d_swapchain_gl *swapchain_gl = object;
++    struct wined3d_device *device = swapchain_gl->s.device;
++    struct wined3d_context_gl *context_gl;
++    unsigned int i;
++
++    /* Contexts are shared between swapchains and keep a pointer to the last
++     * swapchain they were used with. Make sure they don't use this swapchain,
++     * or its window and DC, anymore. */
++    for (i = 0; i < device->context_count; ++i)
++    {
++        context_gl = wined3d_context_gl(device->contexts[i]);
++        if (context_gl->c.swapchain != &swapchain_gl->s)
++            continue;
++
++        TRACE("Detaching context %p from swapchain %p.\n", context_gl, swapchain_gl);
++        if (context_gl == wined3d_context_gl_get_current())
++            wined3d_context_gl_set_current(NULL);
++        context_gl->c.swapchain = NULL;
++        if (!context_gl->dc_is_private)
++        {
++            context_gl->window = NULL;
++            context_gl->dc = NULL;
++            context_gl->needs_set = 1;
++        }
++    }
++}
++
+ void wined3d_swapchain_gl_cleanup(struct wined3d_swapchain_gl *swapchain_gl)
+ {
++    struct wined3d_cs *cs = swapchain_gl->s.device->cs;
++
++    wined3d_cs_destroy_object(cs, wined3d_swapchain_gl_destroy_object, swapchain_gl);
++    wined3d_cs_finish(cs, WINED3D_CS_QUEUE_DEFAULT);
++
+     wined3d_swapchain_cleanup(&swapchain_gl->s);
+ }
+ 
+-- 
+2.56.1
+

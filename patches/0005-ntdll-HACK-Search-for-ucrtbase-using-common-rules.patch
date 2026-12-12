@@ -1,7 +1,7 @@
-From 45051af0e5f17920738c554c210a23d42727e327 Mon Sep 17 00:00:00 2001
+From ea13a1b5cc25accfb6d17d0f6072bf18f3eca792 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 22:12:37 +0200
-Subject: [PATCH 05/14] ntdll: HACK: Search for ucrtbase using common rules.
+Subject: [PATCH 05/16] ntdll: HACK: Search for ucrtbase using common rules.
 
 Fixes non-fatal import errors under versions of Roblox Studio that
 ship mimalloc.
@@ -12,7 +12,7 @@ Source: Proton-Wine commit: d9e1c67bc93c8af2247cab1d0c17e491127a5a1b
  1 file changed, 8 insertions(+)
 
 diff --git a/dlls/ntdll/loader.c b/dlls/ntdll/loader.c
-index d0c2145..b0b31f3 100644
+index d0c21459860..b0b31f3aa73 100644
 --- a/dlls/ntdll/loader.c
 +++ b/dlls/ntdll/loader.c
 @@ -2754,6 +2754,7 @@ static NTSTATUS open_known_dll( const WCHAR *libname, UNICODE_STRING *nt_name, W

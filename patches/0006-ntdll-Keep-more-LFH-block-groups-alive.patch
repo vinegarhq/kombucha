@@ -1,7 +1,7 @@
-From aff8f0bba5a408e3ae82dd0fab10389cc9173089 Mon Sep 17 00:00:00 2001
+From 2471329c7ad417d8849cc7ae8f3c7b8bb51a70af Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 22:01:20 +0200
-Subject: [PATCH 06/14] ntdll: Keep more LFH block groups alive.
+Subject: [PATCH 06/16] ntdll: Keep more LFH block groups alive.
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -15,7 +15,7 @@ Source: Proton-Wine commit: 31d70e4e5db26187763ba7980e38604204d1a971
  1 file changed, 8 insertions(+), 2 deletions(-)
 
 diff --git a/dlls/ntdll/heap.c b/dlls/ntdll/heap.c
-index feee54e..2adca7c 100644
+index feee54e0285..2adca7c5f43 100644
 --- a/dlls/ntdll/heap.c
 +++ b/dlls/ntdll/heap.c
 @@ -262,6 +262,9 @@ struct bin
