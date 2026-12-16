@@ -1,7 +1,7 @@
-From 2471329c7ad417d8849cc7ae8f3c7b8bb51a70af Mon Sep 17 00:00:00 2001
+From 62a929bedfca11f93c322c6d0322927edc12ef64 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 22:01:20 +0200
-Subject: [PATCH 06/16] ntdll: Keep more LFH block groups alive.
+Subject: [PATCH 04/16] ntdll: Keep more LFH block groups alive.
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

@@ -1,7 +1,7 @@
-From 1b21531a713124dcfc4b67ce57cdc610c0c7caa6 Mon Sep 17 00:00:00 2001
+From 05ec0356121274237fc702b3acc8c3615cda304a Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 21:53:21 +0200
-Subject: [PATCH 02/16] winex11: Use XFixes to hide cursor before warping it.
+Subject: [PATCH 15/16] winex11: Use XFixes to hide cursor before warping it.
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -17,7 +17,7 @@ Source: Proton-Wine commit: 3946d2fe5e9b0a31223eccce0f05ff7b34e2f92a
  3 files changed, 9 insertions(+)
 
 diff --git a/dlls/winex11.drv/mouse.c b/dlls/winex11.drv/mouse.c
-index cb79ed55fee..c51ea15ec6a 100644
+index b12659ba6f8..b0012084e04 100644
 --- a/dlls/winex11.drv/mouse.c
 +++ b/dlls/winex11.drv/mouse.c
 @@ -60,6 +60,7 @@ MAKE_FUNCPTR(XcursorLibraryLoadCursor);
@@ -28,7 +28,7 @@ index cb79ed55fee..c51ea15ec6a 100644
  #include "winreg.h"
  #include "wine/server.h"
  #include "wine/debug.h"
-@@ -1447,8 +1448,10 @@ BOOL X11DRV_SetCursorPos( INT x, INT y )
+@@ -1469,8 +1470,10 @@ BOOL X11DRV_SetCursorPos( INT x, INT y )
          return FALSE;
      }
  
@@ -40,7 +40,7 @@ index cb79ed55fee..c51ea15ec6a 100644
      if (!clipping_cursor)
          XUngrabPointer( data->display, CurrentTime );
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index 3b436fb3a92..3ed1f2bac86 100644
+index 2670cb941ea..5b353025a93 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
 @@ -568,11 +568,13 @@ sym_not_found:

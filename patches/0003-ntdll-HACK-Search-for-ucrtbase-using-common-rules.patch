@@ -1,7 +1,7 @@
-From ea13a1b5cc25accfb6d17d0f6072bf18f3eca792 Mon Sep 17 00:00:00 2001
+From ec21e64c3349af0b9bd29722650465ee4c68f0d8 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 22:12:37 +0200
-Subject: [PATCH 05/16] ntdll: HACK: Search for ucrtbase using common rules.
+Subject: [PATCH 03/16] ntdll: HACK: Search for ucrtbase using common rules.
 
 Fixes non-fatal import errors under versions of Roblox Studio that
 ship mimalloc.

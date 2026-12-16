@@ -1,7 +1,7 @@
-From b3217db0babd184bccefe3a23a93516e674a5116 Mon Sep 17 00:00:00 2001
+From 818719bb81d4dca6af35cba1557b9c0c16673b43 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 29 Nov 2026 13:41:50 +0100
-Subject: [PATCH 01/16] winex11.drv: Move Xfixes extension query to
+Subject: [PATCH 14/16] winex11.drv: Move Xfixes extension query to
  process_attach.
 
 Required by "winex11: Use XFixes to hide cursor before warping it."
@@ -75,7 +75,7 @@ index e2e07a636a4..0bdc8bc9038 100644
      TRACE("xfixes succesully initialized\n");
  #else
 diff --git a/dlls/winex11.drv/x11drv.h b/dlls/winex11.drv/x11drv.h
-index 6bec56d7666..2111619f501 100644
+index b1d058f6c9c..4c5528a475c 100644
 --- a/dlls/winex11.drv/x11drv.h
 +++ b/dlls/winex11.drv/x11drv.h
 @@ -487,12 +487,14 @@ extern BOOL use_primary_selection;
@@ -94,7 +94,7 @@ index 6bec56d7666..2111619f501 100644
  extern Display *clipboard_display;
  
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index 7c6f50c37be..3b436fb3a92 100644
+index 44fd8b6ebed..2670cb941ea 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
 @@ -46,6 +46,7 @@
