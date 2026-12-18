@@ -1,7 +1,7 @@
-From e2b22eb464b93a74af6e19b81d3fd073de555911 Mon Sep 17 00:00:00 2001
+From 961f62b12aa2f23a14bd6d7dcfef5ea16ebdd29b Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Wed, 16 Dec 2026 15:30:42 +0100
-Subject: [PATCH 07/16] win32u: Don't load bitmap only TTF fonts without bitmap
+Subject: [PATCH 08/17] win32u: Don't load bitmap only TTF fonts without bitmap
  table.
 
 Fixes Roblox Studio crashing when trying to render emoji fonts.

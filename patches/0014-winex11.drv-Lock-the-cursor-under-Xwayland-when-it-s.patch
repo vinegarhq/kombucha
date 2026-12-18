@@ -1,7 +1,7 @@
-From 9a12935e0d599e06d768389dc3e37ccc9050ddcd Mon Sep 17 00:00:00 2001
+From 511881616dbc093cc56d596cc132f455dc8f40f1 Mon Sep 17 00:00:00 2001
 From: sewn <sewn@disroot.org>
 Date: Sat, 12 Dec 2026 23:02:53 +0300
-Subject: [PATCH 13/16] winex11.drv: Lock the cursor under Xwayland when it's
+Subject: [PATCH 14/17] winex11.drv: Lock the cursor under Xwayland when it's
  clipped to a point.
 
 Xwayland confines the Wayland pointer to the whole toplevel under the

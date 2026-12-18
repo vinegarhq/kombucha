@@ -1,7 +1,7 @@
-From 6f7606ba32a93edb76aafda9f9b045a97047c772 Mon Sep 17 00:00:00 2001
+From c3fff7e3809c9992cb3c2fd9dcc9b371063b828a Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 27 Sep 2026 15:13:50 +0200
-Subject: [PATCH 02/16] ntdll: Add kombucha_hacks
+Subject: [PATCH 02/17] ntdll: Add kombucha_hacks
 
 ---
  dlls/ntdll/unix/loader.c | 7 +++++++

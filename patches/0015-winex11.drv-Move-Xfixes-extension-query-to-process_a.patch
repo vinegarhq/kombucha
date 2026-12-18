@@ -1,7 +1,7 @@
-From 818719bb81d4dca6af35cba1557b9c0c16673b43 Mon Sep 17 00:00:00 2001
+From 8f553250a7a7a24600e75a93385769b925aa5407 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 29 Nov 2026 13:41:50 +0100
-Subject: [PATCH 14/16] winex11.drv: Move Xfixes extension query to
+Subject: [PATCH 15/17] winex11.drv: Move Xfixes extension query to
  process_attach.
 
 Required by "winex11: Use XFixes to hide cursor before warping it."

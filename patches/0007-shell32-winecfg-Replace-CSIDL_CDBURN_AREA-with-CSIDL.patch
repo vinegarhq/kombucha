@@ -1,0 +1,151 @@
+From 80d83df11881233b529ade68b2b465c0f7876be6 Mon Sep 17 00:00:00 2001
+From: effects3d <effects3dee@gmail.com>
+Date: Fri, 18 Dec 2026 20:22:22 +0100
+Subject: [PATCH 07/17] shell32/winecfg: Replace CSIDL_CDBURN_AREA with
+ CSIDL_HOME
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+This commit also replaces the Desktop folder in Wine’s file explorer
+with the new special folder, which is symlinked to the user’s home
+directory.
+---
+ dlls/shell32/ebrowser.c  | 17 ++++++++++-------
+ dlls/shell32/shellpath.c | 20 ++++++++++++--------
+ include/knownfolders.h   |  2 +-
+ include/shlobj.h         |  2 +-
+ programs/winecfg/theme.c |  3 ++-
+ 5 files changed, 26 insertions(+), 18 deletions(-)
+
+diff --git a/dlls/shell32/ebrowser.c b/dlls/shell32/ebrowser.c
+index dc31421da91..4f343b30218 100644
+--- a/dlls/shell32/ebrowser.c
++++ b/dlls/shell32/ebrowser.c
+@@ -597,25 +597,28 @@ static LRESULT navpane_on_wm_create(HWND hwnd, CREATESTRUCTW *crs)
+              */
+ 
+             /* TODO: This should be FOLDERID_Links */
+-            hr = SHGetSpecialFolderLocation(NULL, CSIDL_FAVORITES, &pidl);
++            hr = SHGetSpecialFolderLocation(NULL, CSIDL_HOME, &pidl);
+             if(SUCCEEDED(hr))
+             {
+                 hr = SHCreateShellItem(NULL, NULL, pidl, &psi);
+                 if(SUCCEEDED(hr))
+                 {
+-                    hr = INameSpaceTreeControl2_AppendRoot(pnstc2, psi, SHCONTF_NONFOLDERS, NSTCRS_VISIBLE, NULL);
++                    hr = INameSpaceTreeControl2_AppendRoot(pnstc2, psi, SHCONTF_FOLDERS, NSTCRS_EXPANDED, NULL);
+                     IShellItem_Release(psi);
+                 }
+                 ILFree(pidl);
+             }
+ 
+-            SHGetDesktopFolder(&psfdesktop);
+-            hr = SHGetItemFromObject((IUnknown*)psfdesktop, &IID_IShellItem, (void**)&psi);
+-            IShellFolder_Release(psfdesktop);
++            hr = SHGetSpecialFolderLocation(NULL, CSIDL_DRIVES, &pidl);
+             if(SUCCEEDED(hr))
+             {
+-                hr = INameSpaceTreeControl2_AppendRoot(pnstc2, psi, SHCONTF_FOLDERS, NSTCRS_EXPANDED, NULL);
+-                IShellItem_Release(psi);
++                hr = SHCreateShellItem(NULL, NULL, pidl, &psi);
++                if(SUCCEEDED(hr))
++                {
++                    hr = INameSpaceTreeControl2_AppendRoot(pnstc2, psi, SHCONTF_FOLDERS, NSTCRS_VISIBLE, NULL);
++                    IShellItem_Release(psi);
++                }
++                ILFree(pidl);
+             }
+ 
+             /* TODO:
+diff --git a/dlls/shell32/shellpath.c b/dlls/shell32/shellpath.c
+index ccc44d09507..e41a1471a6c 100644
+--- a/dlls/shell32/shellpath.c
++++ b/dlls/shell32/shellpath.c
+@@ -1598,16 +1598,16 @@ static const CSIDL_DATA CSIDL_Data[] =
+         .parent     = &FOLDERID_ProgramData,
+         .path       = L"OEM Links",
+     },
+-    { /* 0x3b - CSIDL_CDBURN_AREA */
+-        .id         = &FOLDERID_CDBurning,
++    { /* 0x3b - CSIDL_HOME */
++        .id         = &FOLDERID_Home,
+         .type       = CSIDL_Type_User,
+-        .value      = L"CD Burning",
+         .category   = KF_CATEGORY_PERUSER,
+-        .name       = L"CD Burning",
+-        .parent     = &FOLDERID_LocalAppData,
+-        .path       = L"Microsoft\\Windows\\Burn\\Burn",
++        .name       = L"Home",
++        .parent     = &FOLDERID_Profile,
++        .path       = L"Home",
++        .parsing    = L"::{59031a47-3f72-44a7-89c5-5595fe6b30ee}\\{B78E6046-71B6-40C4-AD38-2B230670B942}",
+         .attributes = FILE_ATTRIBUTE_READONLY,
+-        .flags      = KFDF_LOCAL_REDIRECT_ONLY,
++        .flags      = KFDF_ROAMABLE | KFDF_PRECREATE | KFDF_PUBLISHEXPANDEDPATH,
+     },
+     { /* 0x3c unassigned */
+         .id         = &GUID_NULL,
+@@ -2889,6 +2889,9 @@ static void _SHCreateSymbolicLink(int nFolder, const WCHAR *path)
+         case CSIDL_TEMPLATES:
+             create_link( path, "XDG_TEMPLATES_DIR", "$HOME/Templates" );
+             break;
++        case CSIDL_HOME:
++            create_link( path, "DUMMY_NAME", "$HOME" );
++            break;
+     }
+ }
+ 
+@@ -3253,7 +3256,8 @@ static HRESULT _SHRegisterUserShellFolders(BOOL bDefault)
+      CSIDL_LINKS,
+      CSIDL_APPDATA_LOCALLOW,
+      CSIDL_SAVED_GAMES,
+-     CSIDL_SEARCHES
++     CSIDL_SEARCHES,
++     CSIDL_HOME
+     };
+     WCHAR userShellFolderPath[MAX_PATH], shellFolderPath[MAX_PATH];
+     LPCWSTR pUserShellFolderPath, pShellFolderPath;
+diff --git a/include/knownfolders.h b/include/knownfolders.h
+index ca85ef04c04..7b72421c99f 100644
+--- a/include/knownfolders.h
++++ b/include/knownfolders.h
+@@ -52,7 +52,7 @@ DEFINE_KNOWN_FOLDER(FOLDERID_AppsFolder,            0x1e87508d, 0x89c2, 0x42f0,
+ DEFINE_KNOWN_FOLDER(FOLDERID_AppUpdates,            0xa305ce99, 0xf527, 0x492b, 0x8b, 0x1a, 0x7e, 0x76, 0xfa, 0x98, 0xd6, 0xe4);
+ DEFINE_KNOWN_FOLDER(FOLDERID_CameraRoll,            0xab5fb87b, 0x7ce2, 0x4f83, 0x91, 0x5d, 0x55, 0x08, 0x46, 0xc9, 0x53, 0x7b);
+ DEFINE_KNOWN_FOLDER(FOLDERID_CameraRollLibrary,     0x2b20df75, 0x1eda, 0x4039, 0x80, 0x97, 0x38, 0x79, 0x82, 0x27, 0xd5, 0xb7);
+-DEFINE_KNOWN_FOLDER(FOLDERID_CDBurning,             0x9e52ab10, 0xf80d, 0x49df, 0xac, 0xb8, 0x43, 0x30, 0xf5, 0x68, 0x78, 0x55);
++DEFINE_KNOWN_FOLDER(FOLDERID_Home,                  0x9e52ab10, 0xf80d, 0x49df, 0xac, 0xb8, 0x43, 0x30, 0xf5, 0x68, 0x78, 0x55);
+ DEFINE_KNOWN_FOLDER(FOLDERID_ChangeRemovePrograms,  0xdf7266ac, 0x9274, 0x4867, 0x8d, 0x55, 0x3b, 0xd6, 0x61, 0xde, 0x87, 0x2d);
+ DEFINE_KNOWN_FOLDER(FOLDERID_CommonAdminTools,      0xd0384e7d, 0xbac3, 0x4797, 0x8f, 0x14, 0xcb, 0xa2, 0x29, 0xb3, 0x92, 0xb5);
+ DEFINE_KNOWN_FOLDER(FOLDERID_CommonOEMLinks,        0xc1bae2d0, 0x10df, 0x4334, 0xbe, 0xdd, 0x7a, 0xa2, 0x0b, 0x22, 0x7a, 0x9d);
+diff --git a/include/shlobj.h b/include/shlobj.h
+index a2176046ac2..fa6e91de4a0 100644
+--- a/include/shlobj.h
++++ b/include/shlobj.h
+@@ -1711,7 +1711,7 @@ WINSHELLAPI HRESULT WINAPI SHGetFolderPathW(HWND hwnd, int nFolder, HANDLE hToke
+ #define CSIDL_RESOURCES		0x0038
+ #define CSIDL_RESOURCES_LOCALIZED 0x0039
+ #define CSIDL_COMMON_OEM_LINKS	0x003a
+-#define CSIDL_CDBURN_AREA	0x003b
++#define CSIDL_HOME      0x003b
+ #define CSIDL_COMPUTERSNEARME	0x003d
+ #define CSIDL_PROFILES		0x003e
+ #define CSIDL_FOLDER_MASK	0x00ff
+diff --git a/programs/winecfg/theme.c b/programs/winecfg/theme.c
+index 87d91807bb9..1de5c79af82 100644
+--- a/programs/winecfg/theme.c
++++ b/programs/winecfg/theme.c
+@@ -740,7 +740,8 @@ static struct ShellFolderInfo asfiInfo[] = {
+     { CSIDL_MYMUSIC, "" },
+     { CSIDL_MYVIDEO, "" },
+     { CSIDL_DOWNLOADS, "" },
+-    { CSIDL_TEMPLATES, "" }
++    { CSIDL_TEMPLATES, "" },
++    { CSIDL_HOME, "" }
+ };
+ 
+ static struct ShellFolderInfo *psfiSelected = NULL;
+-- 
+2.56.1
+

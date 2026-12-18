@@ -1,7 +1,7 @@
-From 96e88053567d9286fc005ef9b0db2308139da195 Mon Sep 17 00:00:00 2001
+From fe86f53cf611d06ac7f475f5b3e8607a917b1b40 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 29 Nov 2026 13:47:29 +0100
-Subject: [PATCH 16/16] winex11.drv: Use the Win32 move loop under Xwayland.
+Subject: [PATCH 17/17] winex11.drv: Use the Win32 move loop under Xwayland.
 
 Xwayland doesn't receive pointer input while the compositor moves a
 window, so the cursor position and mouse messages aren't updated during

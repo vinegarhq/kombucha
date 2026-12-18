@@ -1,7 +1,7 @@
-From 0d8193570909758acddb19f6e49fca7e9941eff9 Mon Sep 17 00:00:00 2001
+From d3fd7c89e56a1479e7ddd0397f678fb0c3bd91eb Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 27 Sep 2026 14:41:16 +0200
-Subject: [PATCH 08/16] wine.inf: Add KombuchaOverrides
+Subject: [PATCH 09/17] wine.inf: Add KombuchaOverrides
 
 ---
  loader/wine.inf.in | 20 ++++++++++++++++++++
