@@ -1,7 +1,7 @@
 From 80d83df11881233b529ade68b2b465c0f7876be6 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Fri, 18 Dec 2026 20:22:22 +0100
-Subject: [PATCH 07/17] shell32/winecfg: Replace CSIDL_CDBURN_AREA with
+Subject: [PATCH 07/16] shell32/winecfg: Replace CSIDL_CDBURN_AREA with
  CSIDL_HOME
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

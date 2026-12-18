@@ -1,7 +1,7 @@
 From 4f69f05f7f3c9cd8bd62f7558ad455f9fe09c015 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 30 Aug 2026 15:38:27 +0200
-Subject: [PATCH 10/17] wineboot: Add WINEBOOT_HIDE_DIALOG environment variable
+Subject: [PATCH 10/16] wineboot: Add WINEBOOT_HIDE_DIALOG environment variable
 
 Required for hiding Wine's boot dialog during Vinegar's preparation
 process. As of 2026-11-11, this is worked around by killing the Wine

@@ -1,19 +1,22 @@
-From 8f553250a7a7a24600e75a93385769b925aa5407 Mon Sep 17 00:00:00 2001
+From a35079745e14ae472ec12b78cb83f70f508d0204 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 29 Nov 2026 13:41:50 +0100
-Subject: [PATCH 15/17] winex11.drv: Move Xfixes extension query to
+Subject: [PATCH 15/16] winex11.drv: Move Xfixes extension query to
  process_attach.
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
-Required by "winex11: Use XFixes to hide cursor before warping it."
-patch.
+Required by "winex11.drv: Lock the cursor under Xwayland when it’s
+clipped to a point." patch.
 
 Source: Proton-Wine commit: da191cf0169fa02a952a4886615a6cca36d0e6e6
 ---
- dlls/winex11.drv/clipboard.c   | 26 ++------------
- dlls/winex11.drv/x11drv.h      |  2 ++
- dlls/winex11.drv/x11drv_main.c | 63 ++++++++++++++++++++++++++++++++++
- dlls/winex11.drv/xfixes.h      | 36 +++++++++++++++++++
- 4 files changed, 103 insertions(+), 24 deletions(-)
+ dlls/winex11.drv/clipboard.c   | 26 +------------
+ dlls/winex11.drv/x11drv.h      |  2 +
+ dlls/winex11.drv/x11drv_main.c | 67 ++++++++++++++++++++++++++++++++++
+ dlls/winex11.drv/xfixes.h      | 38 +++++++++++++++++++
+ 4 files changed, 109 insertions(+), 24 deletions(-)
  create mode 100644 dlls/winex11.drv/xfixes.h
 
 diff --git a/dlls/winex11.drv/clipboard.c b/dlls/winex11.drv/clipboard.c
@@ -94,7 +97,7 @@ index b1d058f6c9c..4c5528a475c 100644
  extern Display *clipboard_display;
  
 diff --git a/dlls/winex11.drv/x11drv_main.c b/dlls/winex11.drv/x11drv_main.c
-index 44fd8b6ebed..2670cb941ea 100644
+index 44fd8b6ebed..5b353025a93 100644
 --- a/dlls/winex11.drv/x11drv_main.c
 +++ b/dlls/winex11.drv/x11drv_main.c
 @@ -46,6 +46,7 @@
@@ -121,18 +124,20 @@ index 44fd8b6ebed..2670cb941ea 100644
  char *process_name = NULL;
  pthread_key_t x11drv_thread_data_key = 0;
  
-@@ -562,6 +565,63 @@ sym_not_found:
+@@ -562,6 +565,67 @@ sym_not_found:
  }
  #endif /* defined(SONAME_LIBXCOMPOSITE) */
  
 +#ifdef SONAME_LIBXFIXES
 +
 +#define MAKE_FUNCPTR(f) typeof(f) * p##f;
++MAKE_FUNCPTR(XFixesHideCursor)
 +MAKE_FUNCPTR(XFixesQueryExtension)
 +MAKE_FUNCPTR(XFixesQueryVersion)
 +MAKE_FUNCPTR(XFixesCreateRegion)
 +MAKE_FUNCPTR(XFixesCreateRegionFromGC)
 +MAKE_FUNCPTR(XFixesSelectSelectionInput)
++MAKE_FUNCPTR(XFixesShowCursor)
 +#undef MAKE_FUNCPTR
 +
 +static void x11drv_load_xfixes(void)
@@ -153,11 +158,13 @@ index 44fd8b6ebed..2670cb941ea 100644
 +        dlclose(xfixes);                                      \
 +        return;                                               \
 +    }
++    LOAD_FUNCPTR(XFixesHideCursor)
 +    LOAD_FUNCPTR(XFixesQueryExtension)
 +    LOAD_FUNCPTR(XFixesQueryVersion)
 +    LOAD_FUNCPTR(XFixesCreateRegion)
 +    LOAD_FUNCPTR(XFixesCreateRegionFromGC)
 +    LOAD_FUNCPTR(XFixesSelectSelectionInput)
++    LOAD_FUNCPTR(XFixesShowCursor)
 +#undef LOAD_FUNCPTR
 +
 +    if (!pXFixesQueryExtension(gdi_display, &event, &error))
@@ -185,7 +192,7 @@ index 44fd8b6ebed..2670cb941ea 100644
  static void init_visuals( Display *display, int screen )
  {
      int count;
-@@ -665,6 +725,9 @@ NTSTATUS __wine_unix_lib_init(void)
+@@ -665,6 +729,9 @@ NTSTATUS __wine_unix_lib_init(void)
      X11DRV_XF86VM_Init();
      /* initialize XRandR */
      X11DRV_XRandR_Init();
@@ -197,10 +204,10 @@ index 44fd8b6ebed..2670cb941ea 100644
  #endif
 diff --git a/dlls/winex11.drv/xfixes.h b/dlls/winex11.drv/xfixes.h
 new file mode 100644
-index 00000000000..f3beea5efed
+index 00000000000..6cd4e48425b
 --- /dev/null
 +++ b/dlls/winex11.drv/xfixes.h
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,38 @@
 +/*
 + * Wine X11DRV Xfixes interface
 + *
@@ -230,9 +237,11 @@ index 00000000000..f3beea5efed
 +#ifdef SONAME_LIBXFIXES
 +#include <X11/extensions/Xfixes.h>
 +#define MAKE_FUNCPTR(f) extern typeof(f) * p##f;
++MAKE_FUNCPTR(XFixesHideCursor)
 +MAKE_FUNCPTR(XFixesQueryExtension)
 +MAKE_FUNCPTR(XFixesQueryVersion)
 +MAKE_FUNCPTR(XFixesSelectSelectionInput)
++MAKE_FUNCPTR(XFixesShowCursor)
 +#undef MAKE_FUNCPTR
 +#endif /* defined(SONAME_LIBXFIXES) */
 +

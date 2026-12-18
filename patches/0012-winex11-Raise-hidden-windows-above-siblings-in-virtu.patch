@@ -1,7 +1,7 @@
 From 413d521eefc08b3be41813db0a89bb9983e4fe49 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
 Date: Sun, 27 Sep 2026 16:21:34 +0200
-Subject: [PATCH 12/17] winex11: Raise hidden windows above siblings in virtual
+Subject: [PATCH 12/16] winex11: Raise hidden windows above siblings in virtual
  desktop
 
 Fixes https://bugs.winehq.org/show_bug.cgi?id=60259.

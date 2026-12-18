@@ -1,7 +1,7 @@
 From 29bec49ac92348127102e8683b8fae5ddc5c6461 Mon Sep 17 00:00:00 2001
 From: sewn <sewn@disroot.org>
 Date: Sat, 12 Dec 2026 23:18:32 +0300
-Subject: [PATCH 11/17] wined3d: Detach GL contexts from destroyed swapchains.
+Subject: [PATCH 11/16] wined3d: Detach GL contexts from destroyed swapchains.
 
 GL contexts are shared between swapchains and keep a pointer to the last
 swapchain they were used with, which isn't cleared when that swapchain is

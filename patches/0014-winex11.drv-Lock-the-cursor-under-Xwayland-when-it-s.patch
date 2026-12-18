@@ -1,8 +1,11 @@
-From 511881616dbc093cc56d596cc132f455dc8f40f1 Mon Sep 17 00:00:00 2001
-From: sewn <sewn@disroot.org>
-Date: Sat, 12 Dec 2026 23:02:53 +0300
-Subject: [PATCH 14/17] winex11.drv: Lock the cursor under Xwayland when it's
- clipped to a point.
+From f508bd4e12d50395b99ec28e34d884013ab896e3 Mon Sep 17 00:00:00 2001
+From: effects3d <effects3dee@gmail.com>
+Date: Fri, 18 Dec 2026 22:20:31 +0100
+Subject: [PATCH 14/16] =?UTF-8?q?winex11.drv:=20Lock=20the=20cursor=20unde?=
+ =?UTF-8?q?r=20Xwayland=20when=20it=E2=80=99s=20clipped=20to=20a=20point.?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
 Xwayland confines the Wayland pointer to the whole toplevel under the
 clip window, so the cursor keeps moving when an application clips it to
@@ -10,16 +13,24 @@ a single point, as Roblox Studio does while panning the viewport camera.
 Xwayland only locks the pointer when the cursor is hidden, so hide it
 with XFixes while it is held in place.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Claude Opus 5.5 noreply@anthropic.com
 ---
- dlls/winex11.drv/mouse.c | 22 ++++++++++++++++++++++
- 1 file changed, 22 insertions(+)
+ dlls/winex11.drv/mouse.c | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
 
 diff --git a/dlls/winex11.drv/mouse.c b/dlls/winex11.drv/mouse.c
-index cb79ed55fee..b12659ba6f8 100644
+index cb79ed55fee..74408bb10f7 100644
 --- a/dlls/winex11.drv/mouse.c
 +++ b/dlls/winex11.drv/mouse.c
-@@ -202,6 +202,26 @@ static Cursor get_empty_cursor(void)
+@@ -60,6 +60,7 @@ MAKE_FUNCPTR(XcursorLibraryLoadCursor);
+ #define OEMRESOURCE
+ 
+ #include "x11drv.h"
++#include "xfixes.h"
+ #include "winreg.h"
+ #include "wine/server.h"
+ #include "wine/debug.h"
+@@ -202,6 +203,26 @@ static Cursor get_empty_cursor(void)
      return cursor;
  }
  
@@ -46,7 +57,7 @@ index cb79ed55fee..b12659ba6f8 100644
  /***********************************************************************
   *		set_window_cursor
   */
-@@ -504,6 +524,7 @@ static BOOL grab_clipping_window( const RECT *clip )
+@@ -504,6 +525,7 @@ static BOOL grab_clipping_window( const RECT *clip )
      set_window_cursor( clip_window, cursor );
  
      if (!clipping_cursor) return FALSE;
@@ -54,7 +65,7 @@ index cb79ed55fee..b12659ba6f8 100644
      clip_rect = *clip;
      data->clipping_cursor = TRUE;
      return TRUE;
-@@ -526,6 +547,7 @@ void ungrab_clipping_window(void)
+@@ -526,6 +548,7 @@ void ungrab_clipping_window(void)
      if (!clip_window) return;
  
      TRACE( "no longer clipping\n" );
