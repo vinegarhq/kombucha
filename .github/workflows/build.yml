@@ -63,7 +63,7 @@ jobs:
 
       - name: Fetch latest LLVM toolchains
         run: |
-          export LLVM_MINGW_VERSION="20261104"
+          export LLVM_MINGW_VERSION="20261215"
 
           wget -v https://apt.llvm.org/llvm.sh
           chmod -v +x llvm.sh
