@@ -1,17 +1,13 @@
-From 29bec49ac92348127102e8683b8fae5ddc5c6461 Mon Sep 17 00:00:00 2001
-From: sewn <sewn@disroot.org>
-Date: Sat, 12 Dec 2026 23:18:32 +0300
-Subject: [PATCH 11/16] wined3d: Detach GL contexts from destroyed swapchains.
+From f3f432ec4232e67a29dd55f5cfd5b4263f4ec38f Mon Sep 17 00:00:00 2001
+From: effects3d <effects3dee@gmail.com>
+Date: Sat, 19 Dec 2026 00:50:23 +0100
+Subject: [PATCH 09/14] wined3d: Detach GL contexts from destroyed swapchains.
 
 GL contexts are shared between swapchains and keep a pointer to the last
-swapchain they were used with, which isn't cleared when that swapchain is
-destroyed. Activating such a context later reads the freed swapchain in
-wined3d_context_gl_update_window(), which crashes Roblox Studio when its
-window is closed.
-
-Clear the pointer, and the swapchain window and DC, from the contexts on
-the CS thread when destroying a GL swapchain, so that they fall back to
-the backup DC.
+swapchain they were used with, which isn't cleared when that swapchain
+is destroyed. Activating such a context later reads the freed swapchain
+in wined3d_context_gl_update_window(), which crashes Roblox Studio when
+its window is closed.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---

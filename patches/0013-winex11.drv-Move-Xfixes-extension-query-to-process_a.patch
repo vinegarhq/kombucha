@@ -1,22 +1,19 @@
-From a35079745e14ae472ec12b78cb83f70f508d0204 Mon Sep 17 00:00:00 2001
+From b3fbfa59cf473367051fa4004da41d4a280bcd6f Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Sun, 29 Nov 2026 13:41:50 +0100
-Subject: [PATCH 15/16] winex11.drv: Move Xfixes extension query to
+Date: Sat, 19 Dec 2026 01:04:15 +0100
+Subject: [PATCH 13/14] winex11.drv: Move Xfixes extension query to
  process_attach.
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
 
-Required by "winex11.drv: Lock the cursor under Xwayland when it’s
-clipped to a point." patch.
+Required by winex11.drv-Lock-the-cursor-under-Xwayland-when-it-s.patch.
 
 Source: Proton-Wine commit: da191cf0169fa02a952a4886615a6cca36d0e6e6
 ---
  dlls/winex11.drv/clipboard.c   | 26 +------------
+ dlls/winex11.drv/mouse.c       |  1 +
  dlls/winex11.drv/x11drv.h      |  2 +
  dlls/winex11.drv/x11drv_main.c | 67 ++++++++++++++++++++++++++++++++++
  dlls/winex11.drv/xfixes.h      | 38 +++++++++++++++++++
- 4 files changed, 109 insertions(+), 24 deletions(-)
+ 5 files changed, 110 insertions(+), 24 deletions(-)
  create mode 100644 dlls/winex11.drv/xfixes.h
 
 diff --git a/dlls/winex11.drv/clipboard.c b/dlls/winex11.drv/clipboard.c
@@ -77,6 +74,18 @@ index e2e07a636a4..0bdc8bc9038 100644
              selection_notify_event, "XFixesSelectionNotify");
      TRACE("xfixes succesully initialized\n");
  #else
+diff --git a/dlls/winex11.drv/mouse.c b/dlls/winex11.drv/mouse.c
+index 070ec39a3ca..2107e78b620 100644
+--- a/dlls/winex11.drv/mouse.c
++++ b/dlls/winex11.drv/mouse.c
+@@ -60,6 +60,7 @@ MAKE_FUNCPTR(XcursorLibraryLoadCursor);
+ #define OEMRESOURCE
+ 
+ #include "x11drv.h"
++#include "xfixes.h"
+ #include "winreg.h"
+ #include "wine/server.h"
+ #include "wine/debug.h"
 diff --git a/dlls/winex11.drv/x11drv.h b/dlls/winex11.drv/x11drv.h
 index b1d058f6c9c..4c5528a475c 100644
 --- a/dlls/winex11.drv/x11drv.h

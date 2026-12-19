@@ -1,25 +1,25 @@
-From ac9e65be4488b902c3c1e9ff91d8f0db09eff2cf Mon Sep 17 00:00:00 2001
+From 8da92bb4690710cf781f00a39cb6e948f76c63b0 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Tue, 29 Sep 2026 16:46:25 +0200
-Subject: [PATCH 05/16] ntdll: Use default loadorder for DXVK DLLs
+Date: Sat, 19 Dec 2026 00:06:48 +0100
+Subject: [PATCH 03/14] ntdll: Use default loadorder for DXVK DLLs
 
-Fixes https://github.com/vinegarhq/vinegar/issues/871.
+Fixes: https://github.com/vinegarhq/vinegar/issues/871
 ---
  dlls/ntdll/unix/loadorder.c | 1 +
  1 file changed, 1 insertion(+)
 
 diff --git a/dlls/ntdll/unix/loadorder.c b/dlls/ntdll/unix/loadorder.c
-index f3ffa733fce..cd0f678d000 100644
+index f3ffa733fce..f63236f0f10 100644
 --- a/dlls/ntdll/unix/loadorder.c
 +++ b/dlls/ntdll/unix/loadorder.c
-@@ -429,6 +429,7 @@ static enum loadorder version_heuristics( const UNICODE_STRING *nt_name,
+@@ -428,6 +428,7 @@ static enum loadorder version_heuristics( const UNICODE_STRING *nt_name,
+ {
      static const struct { WCHAR name[32]; enum loadorder lo; } vendors[] =
      {
-         { {'M','i','c','r','o','s','o','f','t',0}, LO_DEFAULT },
 +        { {'D','X','V','K',0}, LO_DEFAULT },
+         { {'M','i','c','r','o','s','o','f','t',0}, LO_DEFAULT },
          { {'T','w','a','i','n',' ','W','o','r','k','i','n','g',' ','G','r','o','u','p',0}, LO_BUILTIN },
          { {0}, LO_NATIVE_BUILTIN }
-     };
 -- 
 2.56.1
 

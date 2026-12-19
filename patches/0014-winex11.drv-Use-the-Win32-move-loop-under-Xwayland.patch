@@ -1,13 +1,15 @@
-From d03588683e6be486dc1386c76ce48e0d9d9d5ad7 Mon Sep 17 00:00:00 2001
+From 340a94e266106c796fb20c876cfcb6afbd3866e6 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Sun, 29 Nov 2026 13:47:29 +0100
-Subject: [PATCH 16/16] winex11.drv: Use the Win32 move loop under Xwayland.
+Date: Sat, 19 Dec 2026 01:07:09 +0100
+Subject: [PATCH 14/14] winex11.drv: Use the Win32 move loop under Xwayland.
 
 Xwayland doesn't receive pointer input while the compositor moves a
 window, so the cursor position and mouse messages aren't updated during
 a _NET_WM_MOVERESIZE move. Applications that track the cursor while
 moving, such as docking windows in Roblox Studio, then see a stale
 position.
+
+Required by winex11.drv-Lock-the-cursor-under-Xwayland-when-it-s.patch.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -17,7 +19,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  3 files changed, 6 insertions(+)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index 91f072d47d6..4281514e86e 100644
+index 10af268c2d6..ae677bb58b3 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
 @@ -3659,6 +3659,7 @@ LRESULT X11DRV_SysCommand( HWND hwnd, WPARAM wparam, LPARAM lparam, const POINT

@@ -1,18 +1,18 @@
-From 6f4feff4413d602606a70555e052cf36569d8bfb Mon Sep 17 00:00:00 2001
-From: sewn <sewn@disroot.org>
-Date: Wed, 11 Nov 2026 18:53:27 +0300
-Subject: [PATCH 06/16] server, wineboot: Remove syswow64 support and
+From 19329baf5d4696ae4ed553eb1430c642a88cfde3 Mon Sep 17 00:00:00 2001
+From: effects3d <effects3dee@gmail.com>
+Date: Sat, 19 Dec 2026 01:12:28 +0100
+Subject: [PATCH 04/14] server, wineboot: Remove syswow64 support and
  unnecessary services.
 
-- server: Stop advertising i386 for 64-bit prefixes on x86_64, so
+* server: Stop advertising i386 for 64-bit prefixes on x86_64, so
   wineboot no longer runs Wow64Install and never populates syswow64.
-- wineboot: When the prefix has no 32-bit support, remove an existing
+* wineboot: When the prefix has no 32-bit support, remove an existing
   syswow64 on update. Only files installed by Wine (builtin and
   placeholder DLLs, .nls, .winmd, winevulkan.json) are deleted; the
   directory is kept if anything else is in it.
-- wine.inf: Start the EventLog service on demand instead of at boot,
-  and stop running winemenubuilder at startup.
-- wine.inf, wineboot: Drop the winebth (Bluetooth) and wineusb (USB
+* wine.inf: Start the EventLog service on demand instead of at boot, and
+  stop running winemenubuilder at startup.
+* wine.inf, wineboot: Drop the winebth (Bluetooth) and wineusb (USB
   passthrough) root devices and drivers; only the HID bus is kept for
   gamepads.
 

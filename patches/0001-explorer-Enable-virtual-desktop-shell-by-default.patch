@@ -1,7 +1,7 @@
-From 546c6470c901c8d1ff97a508e1b79228721b85b8 Mon Sep 17 00:00:00 2001
+From c4602b2ae37cbd2f33aac945b4623325c2f6ebb9 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Sun, 30 Aug 2026 22:08:32 +0200
-Subject: [PATCH 01/16] explorer: Enable virtual desktop shell by default
+Date: Fri, 18 Dec 2026 23:21:49 +0100
+Subject: [PATCH 01/14] explorer: Enable virtual desktop shell by default
 
 This should make managing multiple instances of Roblox Studio in virtual
 desktop mode more convenient.

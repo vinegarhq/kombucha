@@ -1,16 +1,16 @@
-From 413d521eefc08b3be41813db0a89bb9983e4fe49 Mon Sep 17 00:00:00 2001
+From d4be21b1ad46c162f7ab9d04413a4641a82f669c Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Sun, 27 Sep 2026 16:21:34 +0200
-Subject: [PATCH 12/16] winex11: Raise hidden windows above siblings in virtual
+Date: Sat, 19 Dec 2026 00:52:37 +0100
+Subject: [PATCH 10/14] winex11: Raise hidden windows above siblings in virtual
  desktop
 
-Fixes https://bugs.winehq.org/show_bug.cgi?id=60259.
+Fixes: https://bugs.winehq.org/show_bug.cgi?id=60259
 ---
  dlls/winex11.drv/window.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/dlls/winex11.drv/window.c b/dlls/winex11.drv/window.c
-index 1411401d56c..33d172f47fb 100644
+index 1411401d56c..d34a1db5029 100644
 --- a/dlls/winex11.drv/window.c
 +++ b/dlls/winex11.drv/window.c
 @@ -1442,7 +1442,7 @@ static void window_set_config( struct x11drv_win_data *data, RECT rect, BOOL abo
@@ -18,7 +18,7 @@ index 1411401d56c..33d172f47fb 100644
      if (data->state_locks) return; /* win32 state is being updated, delay the change */
      if (!data->whole_window) return; /* no window, nothing to update */
 -    if (EqualRect( old_rect, new_rect ) && (old_above || !above || data->managed)) return; /* rects are the same, no need to be raised, nothing to update */
-+    if (EqualRect( old_rect, new_rect ) && ((old_above && !is_virtual_desktop()) || !above || data->managed)) return; /* rects are the same, no need to be raised, nothing to update */
++    if (EqualRect( old_rect, new_rect ) && ((old_above && !is_virtual_desktop()) || !above || data->managed)) return;
      if (window_needs_config_change_delay( data ))
      {
          TRACE( "window %p/%lx is updating _NET_WM_STATE/_MOTIF_WM_HINTS, delaying request\n", data->hwnd, data->whole_window );

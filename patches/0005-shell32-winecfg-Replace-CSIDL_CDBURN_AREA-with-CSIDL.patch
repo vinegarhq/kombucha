@@ -1,7 +1,7 @@
-From 80d83df11881233b529ade68b2b465c0f7876be6 Mon Sep 17 00:00:00 2001
+From b729194e1288a20e476fa8b0d9107706e4cd7058 Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Fri, 18 Dec 2026 20:22:22 +0100
-Subject: [PATCH 07/16] shell32/winecfg: Replace CSIDL_CDBURN_AREA with
+Date: Sat, 19 Dec 2026 00:21:51 +0100
+Subject: [PATCH 05/14] shell32, winecfg: Replace CSIDL_CDBURN_AREA with
  CSIDL_HOME
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -12,11 +12,11 @@ with the new special folder, which is symlinked to the user’s home
 directory.
 ---
  dlls/shell32/ebrowser.c  | 17 ++++++++++-------
- dlls/shell32/shellpath.c | 20 ++++++++++++--------
+ dlls/shell32/shellpath.c | 19 +++++++++++--------
  include/knownfolders.h   |  2 +-
  include/shlobj.h         |  2 +-
  programs/winecfg/theme.c |  3 ++-
- 5 files changed, 26 insertions(+), 18 deletions(-)
+ 5 files changed, 25 insertions(+), 18 deletions(-)
 
 diff --git a/dlls/shell32/ebrowser.c b/dlls/shell32/ebrowser.c
 index dc31421da91..4f343b30218 100644
@@ -59,10 +59,10 @@ index dc31421da91..4f343b30218 100644
  
              /* TODO:
 diff --git a/dlls/shell32/shellpath.c b/dlls/shell32/shellpath.c
-index ccc44d09507..e41a1471a6c 100644
+index ccc44d09507..1132c4ad691 100644
 --- a/dlls/shell32/shellpath.c
 +++ b/dlls/shell32/shellpath.c
-@@ -1598,16 +1598,16 @@ static const CSIDL_DATA CSIDL_Data[] =
+@@ -1598,16 +1598,15 @@ static const CSIDL_DATA CSIDL_Data[] =
          .parent     = &FOLDERID_ProgramData,
          .path       = L"OEM Links",
      },
@@ -79,14 +79,13 @@ index ccc44d09507..e41a1471a6c 100644
 +        .name       = L"Home",
 +        .parent     = &FOLDERID_Profile,
 +        .path       = L"Home",
-+        .parsing    = L"::{59031a47-3f72-44a7-89c5-5595fe6b30ee}\\{B78E6046-71B6-40C4-AD38-2B230670B942}",
          .attributes = FILE_ATTRIBUTE_READONLY,
 -        .flags      = KFDF_LOCAL_REDIRECT_ONLY,
 +        .flags      = KFDF_ROAMABLE | KFDF_PRECREATE | KFDF_PUBLISHEXPANDEDPATH,
      },
      { /* 0x3c unassigned */
          .id         = &GUID_NULL,
-@@ -2889,6 +2889,9 @@ static void _SHCreateSymbolicLink(int nFolder, const WCHAR *path)
+@@ -2889,6 +2888,9 @@ static void _SHCreateSymbolicLink(int nFolder, const WCHAR *path)
          case CSIDL_TEMPLATES:
              create_link( path, "XDG_TEMPLATES_DIR", "$HOME/Templates" );
              break;
@@ -96,7 +95,7 @@ index ccc44d09507..e41a1471a6c 100644
      }
  }
  
-@@ -3253,7 +3256,8 @@ static HRESULT _SHRegisterUserShellFolders(BOOL bDefault)
+@@ -3253,7 +3255,8 @@ static HRESULT _SHRegisterUserShellFolders(BOOL bDefault)
       CSIDL_LINKS,
       CSIDL_APPDATA_LOCALLOW,
       CSIDL_SAVED_GAMES,

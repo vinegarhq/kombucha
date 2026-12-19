@@ -1,10 +1,10 @@
-From ba7e3e7a7af39f1f37dc5d3c7e00c03dde0e1c0a Mon Sep 17 00:00:00 2001
+From 2bfb2643328f5b913a91536792f797b1f3f0d42e Mon Sep 17 00:00:00 2001
 From: effects3d <effects3dee@gmail.com>
-Date: Sun, 30 Aug 2026 22:12:37 +0200
-Subject: [PATCH 03/16] ntdll: HACK: Search for ucrtbase using common rules.
+Date: Sat, 19 Dec 2026 01:09:45 +0100
+Subject: [PATCH 02/14] ntdll: HACK: Search for ucrtbase using common rules.
 
-Fixes non-fatal import errors under versions of Roblox Studio that
-ship mimalloc.
+Allows native ucrtbase.dll to be loaded by Roblox Studio, which would
+have used Wine's implementation otherwise.
 
 Source: Proton-Wine commit: d9e1c67bc93c8af2247cab1d0c17e491127a5a1b
 ---
