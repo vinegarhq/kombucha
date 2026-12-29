@@ -1,0 +1,72 @@
+From ac26b68c04e7f4f1a3eea0cddabdacd1d344cfa5 Mon Sep 17 00:00:00 2001
+From: sodersys <emi@sodere.xyz>
+Date: Tue, 29 Dec 2026 02:48:17 -0600
+Subject: [PATCH] server: Hold a reference to asyncs while canceling them.
+
+If the thread that owns an async has exited but wineserver hasn't noticed
+yet, its APC can't be queued. async_terminate() then completes the async
+immediately, which may drop the last reference to it. cancel_process_async()
+kept using it and put it back in the process list, corrupting the list and
+crashing wineserver on a later cancel or thread exit, which takes down
+Roblox Studio with it.
+
+Also assign the cancel object before canceling, as an async that is already
+completed would never signal it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ server/async.c | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/server/async.c b/server/async.c
+index ae51b2f72b..5a094a3e89 100644
+--- a/server/async.c
++++ b/server/async.c
+@@ -662,7 +662,13 @@ static int cancel_process_async( struct process *process, struct object *obj, st
+     struct list tracked;
+     int count = 0;
+ 
+-    if (thread && !(cancel = create_async_cancel( process ))) return 0;
++    if (thread)
++    {
++        if (!(cancel = create_async_cancel( process ))) return 0;
++        /* asyncs may complete while we are still iterating, make sure that
++         * doesn't release the cancel object */
++        cancel->count = 1;
++    }
+ 
+     list_init( &tracked );
+ 
+@@ -678,15 +684,19 @@ restart:
+             (!thread || async->thread == thread) &&
+             (!iosb || async->data.iosb == iosb))
+         {
+-            if (!async->canceled) cancel_async( async );
++            /* if the owning thread is already gone the async is completed right
++             * away, which may drop the last reference to it */
++            grab_object( async );
+             if (cancel)
+             {
+                 assert( !async->async_cancel );
+                 async->async_cancel = cancel;
+                 cancel->count++;
+             }
++            if (!async->canceled) cancel_async( async );
+             list_remove( &async->process_entry );
+             list_add_tail( &tracked, &async->process_entry );
++            release_object( async );
+             count++;
+             goto restart;
+         }
+@@ -699,7 +709,7 @@ restart:
+     }
+     if (cancel)
+     {
+-        if (!cancel->count) release_object( cancel );
++        if (!--cancel->count) release_object( cancel );
+         else *wait_handle = alloc_handle( process, cancel, SYNCHRONIZE, 0 );
+     }
+     return count;
+-- 
+2.56.0
+
